@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import {cacheHistoryPayload,cacheHistoryTemplate} from '../lib/cache-history.js';
 import {LocalAdapter} from '../lib/adapter.js';
-import {freshProfile,validateProfile} from '../lib/profiles.js';
+import {freshProfile,validateProfile,ninferArgs} from '../lib/profiles.js';
 
 const tool=name=>({type:'function',function:{name,description:name+' description',parameters:{type:'object',properties:{value:{type:'string'}},required:['value']}}});
 const text=text=>({type:'text',text});
@@ -95,4 +95,23 @@ test('real pi-ai route forwards chat identity and shared-prefix metadata on ever
  assert.deepEqual(bodies[0].messages[0],bodies[1].messages[0]);
  assert.equal(bodies[0].messages[0].content[0].prompt_cache_breakpoint.mode,'explicit');
  assert.notEqual(bodies[0].prompt_cache_key,bodies[1].prompt_cache_key);
+});
+
+test('relocated profiles launch with the current bundled template without rewriting saved settings',()=>{
+ const p=freshProfile('ninfer');
+ p.cacheStableHistory=true;
+ const old='/old/install/assets/qwen3_8-cache.jinja';
+ p.options={'--chat-template':old,'--preserve-thinking':true};
+ const args=ninferArgs(validateProfile(p));
+ assert.equal(args[args.indexOf('--chat-template')+1],cacheHistoryTemplate);
+ assert.equal(p.options['--chat-template'],old);
+ assert.ok(!args.includes(old));
+ p.tuned={options:{'--chat-template':'/custom.jinja'}};
+ assert.throws(()=>validateProfile(p),/requires the bundled/);
+ delete p.tuned;
+ p.extraArgs=['--chat-template=/custom.jinja'];
+ assert.throws(()=>validateProfile(p),/requires the bundled/);
+ p.extraArgs=[];
+ p.cacheStableHistory=false;
+ assert.ok(ninferArgs(validateProfile(p)).includes(old));
 });
