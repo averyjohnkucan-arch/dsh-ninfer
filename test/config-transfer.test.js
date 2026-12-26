@@ -111,3 +111,70 @@ test("recovered tuning controls and bundled conversation template survive export
   config.settings.options["--chat-template"] = "/arbitrary/template";
   await assert.rejects(() => importConfig(runtime, config, root), /advanced option/);
 });
+
+test("NInfer v4 artifacts inspect, scan, and round-trip while stripping local device profile path", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "ninfer-v4-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const manifest = {
+    metadata: { name: "Muse Glimmer 1.5 30B NVFP4" },
+    components: {
+      text: { config: { model_type: "muse_glimmer", max_position_embeddings: 1048576 } },
+      vision: {},
+      dflash2: {},
+    },
+  };
+  const payload = Buffer.from(JSON.stringify(manifest));
+  // 48-byte v4 header + 1 section entry (24 bytes) + manifest payload at absolute offset 72 (32 + 40)
+  const header = Buffer.alloc(48);
+  header.write("NINFER\0\x04", 0, "binary");
+  header.writeBigUInt64LE(1n, 32);
+  const entry = Buffer.alloc(24);
+  entry.writeUInt32LE(9, 0);
+  entry.writeUInt32LE(1, 4);
+  entry.writeBigUInt64LE(40n, 8);
+  entry.writeBigUInt64LE(BigInt(payload.length), 16);
+  const main = join(root, "muse-glimmer-v4.ninfer");
+  await writeFile(main, Buffer.concat([header, entry, payload]));
+  const part = join(root, "muse-glimmer-v4-part.ninfer");
+  const partHeader = Buffer.alloc(16);
+  partHeader.write("NINPRT\0\x04", 0, "binary");
+  await writeFile(part, partHeader);
+
+  const runtime = new Runtime("ninfer", { dataDir: join(root, "data") });
+  await runtime.init();
+  t.after(() => runtime.dispose());
+
+  const scanned = await runtime.action("scan", { path: root });
+  assert.equal(scanned.errorCount, 0);
+  assert.equal(scanned.models.length, 1);
+  assert.equal(scanned.models[0].name, "Muse Glimmer 1.5 30B NVFP4");
+  assert.equal(scanned.models[0].nativeContext, 1048576);
+  assert.deepEqual(scanned.models[0].components.sort(), ["dflash2", "text", "vision"]);
+
+  const p = {
+    ...freshProfile("ninfer"),
+    name: "Muse Glimmer 1.5 30B NVFP4 (ninfer-all)",
+    modelPath: main,
+    context: 262144,
+    options: {
+      "--model-id": "muse-glimmer-1.5",
+      "--max-concurrency": "1",
+      "--kv-dtype": "mxfp8",
+      "--spec": "dflash2",
+      "--vision": true,
+      "--preserve-thinking": true,
+      "--structured-output": true,
+      "--device-profile-path": "/local/machine/device-profiles-ninferall.json",
+    },
+  };
+  runtime.profiles = [p];
+  const config = await exportConfig(runtime, p.id);
+  assert.equal(config.settings.options["--device-profile-path"], undefined);
+  assert.equal(config.settings.options["--kv-dtype"], "mxfp8");
+  const result = await importConfig(runtime, config, root);
+  const restored = runtime.find(result.ids[0]);
+  assert.equal(restored.name, p.name);
+  assert.equal(restored.context, 262144);
+  assert.equal(restored.options["--kv-dtype"], "mxfp8");
+  assert.equal(restored.options["--device-profile-path"], undefined);
+});

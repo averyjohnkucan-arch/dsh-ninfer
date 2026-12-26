@@ -1,0 +1,95 @@
+{
+  "format": "dsh-local-model",
+  "version": 1,
+  "engine": "ninfer",
+  "name": "Qwen 3.8 27B - NVFP4 All - NVFP4/NVFP4 - p2745.9/d179.7 - p1241.0/d37.8",
+  "settings": {
+    "context": 262144,
+    "gpu": 0,
+    "kvCache": false,
+    "options": {
+      "--kv-capacity": "262144",
+      "--max-concurrency": "1",
+      "--kv-dtype": "nvfp4",
+      "--spec": "dflash2",
+      "--draft-tokens": "7",
+      "--gdn-state-fp16": true,
+      "--prefill-chunk": "512",
+      "--ngram-draft-tokens": "0",
+      "--vision": true,
+      "--vision-max-merged": "1024",
+      "--host-cache-mib": "16384",
+      "--preserve-thinking": true,
+      "--vision-residency": "resident",
+      "--embedding-residency": "device",
+      "--structured-output": true,
+      "--device-state-slots": "0",
+      "--no-cuda-graph": true,
+      "--full-draft-head": true
+    },
+    "cacheStableHistory": true,
+    "reasoning": {
+      "efforts": [
+        {
+          "id": "off",
+          "name": "Off",
+          "value": "off"
+        },
+        {
+          "id": "low",
+          "name": "Low",
+          "value": "low"
+        },
+        {
+          "id": "medium",
+          "name": "Medium",
+          "value": "medium"
+        },
+        {
+          "id": "xhigh",
+          "name": "XHigh",
+          "value": "xhigh"
+        }
+      ],
+      "defaultEffort": "medium"
+    },
+    "samplingPresets": {
+      "thinking": {
+        "temperature": 1,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1,
+        "frequency_penalty": 0
+      },
+      "instruct": {
+        "temperature": 0.7,
+        "top_p": 0.8,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 1.5,
+        "repetition_penalty": 1,
+        "frequency_penalty": 0
+      },
+      "thinkingCoding": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1,
+        "frequency_penalty": 0
+      }
+    }
+  },
+  "files": [
+    {
+      "id": "0",
+      "role": "model",
+      "name": "qwen3_8_27b_nvfp4full.ninfer",
+      "size": 19407229188,
+      "md5": "1d972c4777a7474f8fa455fa9ba8bed7"
+    }
+  ]
+}

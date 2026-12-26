@@ -1,6 +1,6 @@
 {
   "name": "dsh-ninfer",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "NInfer local inference provider, model profiles and engine controls for DeepSeek Harness.",
   "type": "module",
   "license": "MIT",
@@ -33,7 +33,8 @@
     "patches",
     "lib/recommended-models.mjs",
     "lib/recommended-models.json",
-    "COMPATIBILITY.md"
+    "COMPATIBILITY.md",
+    "profiles"
   ],
   "scripts": {
     "test": "node --test test/*.test.js && python3 -m unittest discover -s test -p '*_test.py'",

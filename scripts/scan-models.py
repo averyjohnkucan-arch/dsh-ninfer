@@ -30,7 +30,7 @@ def scan(root):
       if entry.is_dir():pending.append(Path(entry.path))
       elif entry.is_file() and entry.name.lower().endswith('.ninfer'):
        with open(entry.path,'rb') as stream:magic=stream.read(8)
-       if magic==b'NINPRT\0\3':continue
+       if magic in (b'NINPRT\0\3',b'NINPRT\0\4'):continue
        models.append(module.inspect(entry.path))
        if len(models)>10000:raise ValueError('Too many artifacts; choose a smaller folder')
      except (OSError,ValueError,json.JSONDecodeError) as error:record_error(entry.path,error)

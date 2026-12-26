@@ -463,7 +463,7 @@
     "flag": "--kv-dtype",
     "kind": "text",
     "metavar": "T",
-    "help": "KV storage: bf16 (default), int8, fp8, rk8v4, rk4v4, rk4v4-e8, rk2v4-e8, nvfp4 or k8v4; also q5_1 and q6_0 with the packaged NVFP4/KV engine patch",
+    "help": "KV storage: bf16 (default), fp16, int8, fp8, mxfp8, rk8v4, rk4v4, rk4v4-e8, rk2v4-e8, nvfp4 or k8v4; also q5_1 and q6_0 with the packaged NVFP4/KV engine patch",
     "group": "Kv Cache"
   },
   {

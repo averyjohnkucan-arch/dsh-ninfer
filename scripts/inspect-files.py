@@ -7,11 +7,29 @@ def inspect(path):
  if path.suffix.lower()=='.ninfer':
   with path.open('rb') as f:
    header=f.read(32)
-   if len(header)!=32 or header[:8]!=b'NINFER\0\3':raise ValueError(f'{path.name}: unsupported NInfer artifact header')
-   length=struct.unpack_from('<Q',header,8)[0]
-   if length>32*1024*1024:raise ValueError('NInfer manifest exceeds inspection limit')
-   raw=f.read(length)
-   if len(raw)!=length:raise ValueError(f'{path.name}: truncated NInfer manifest')
+   if len(header)!=32 or header[:8] not in (b'NINFER\0\3',b'NINFER\0\4'):raise ValueError(f'{path.name}: unsupported NInfer artifact header')
+   if header[:8]==b'NINFER\0\3':
+    length=struct.unpack_from('<Q',header,8)[0]
+    if length>32*1024*1024:raise ValueError('NInfer manifest exceeds inspection limit')
+    raw=f.read(length)
+    if len(raw)!=length:raise ValueError(f'{path.name}: truncated NInfer manifest')
+   else:
+    extra=f.read(16)
+    if len(extra)!=16:raise ValueError(f'{path.name}: truncated NInfer v4 header')
+    nsec=struct.unpack_from('<Q',header+extra,32)[0]
+    if nsec>1024:raise ValueError(f'{path.name}: NInfer v4 section count exceeds inspection limit')
+    table=f.read(nsec*24)
+    if len(table)!=nsec*24:raise ValueError(f'{path.name}: truncated NInfer v4 section table')
+    manifest_loc=None
+    for i in range(nsec):
+     stype,_flags,off,length=struct.unpack_from('<IIQQ',table,i*24)
+     if stype==9:manifest_loc=(off,length);break
+    if manifest_loc is None:raise ValueError(f'{path.name}: missing NInfer v4 manifest section')
+    off,length=manifest_loc
+    if length>32*1024*1024:raise ValueError('NInfer manifest exceeds inspection limit')
+    f.seek(32+off)
+    raw=f.read(length)
+    if len(raw)!=length:raise ValueError(f'{path.name}: truncated NInfer manifest')
    manifest=json.loads(raw)
   components=manifest.get('components',{}); config=components.get('text',{}).get('config',{})
   parts=[];missing=[]

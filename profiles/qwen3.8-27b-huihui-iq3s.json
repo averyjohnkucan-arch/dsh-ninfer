@@ -1,0 +1,94 @@
+{
+  "format": "dsh-local-model",
+  "version": 1,
+  "engine": "ninfer",
+  "name": "Qwen 3.8 27B - Huihui IQ3_S - INT8/INT8 - p1308.8/d146.1 - p826.4/d34.2",
+  "settings": {
+    "context": 262144,
+    "gpu": 0,
+    "kvCache": false,
+    "options": {
+      "--kv-capacity": "262144",
+      "--max-concurrency": "1",
+      "--kv-dtype": "int8",
+      "--spec": "dflash2",
+      "--draft-tokens": "7",
+      "--gdn-state-fp16": true,
+      "--prefill-chunk": 2048,
+      "--ngram-draft-tokens": "0",
+      "--vision": true,
+      "--vision-residency": "resident",
+      "--vision-max-merged": "1024",
+      "--host-cache-mib": "16384",
+      "--preserve-thinking": true,
+      "--structured-output": true,
+      "--device-state-slots": "0",
+      "--no-cuda-graph": true,
+      "--full-draft-head": true
+    },
+    "cacheStableHistory": true,
+    "reasoning": {
+      "efforts": [
+        {
+          "id": "off",
+          "name": "Off",
+          "value": "off"
+        },
+        {
+          "id": "low",
+          "name": "Low",
+          "value": "low"
+        },
+        {
+          "id": "medium",
+          "name": "Medium",
+          "value": "medium"
+        },
+        {
+          "id": "xhigh",
+          "name": "XHigh",
+          "value": "xhigh"
+        }
+      ],
+      "defaultEffort": "medium"
+    },
+    "samplingPresets": {
+      "thinking": {
+        "temperature": 1,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1,
+        "frequency_penalty": 0
+      },
+      "instruct": {
+        "temperature": 0.7,
+        "top_p": 0.8,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 1.5,
+        "repetition_penalty": 1,
+        "frequency_penalty": 0
+      },
+      "thinkingCoding": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repetition_penalty": 1,
+        "frequency_penalty": 0
+      }
+    }
+  },
+  "files": [
+    {
+      "id": "0",
+      "role": "model",
+      "name": "huihui-qwen3_8-27b-iq3s-vision-mtp-dflash2.ninfer",
+      "size": 15017456896,
+      "md5": "81577a92726b48f07761742c6b7214b7"
+    }
+  ]
+}
